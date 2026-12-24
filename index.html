@@ -582,7 +582,7 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
 .pill-bar{display:none}
 
 /* Category sections and product cards */
-.category-section{margin:38px 0;content-visibility:auto;contain-intrinsic-size:1px 900px}
+.category-section{margin:38px 0}
 .category-header{
     display:flex;
     align-items:center;
@@ -638,8 +638,6 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
     background:linear-gradient(180deg,#111a27 0%,#0c121c 100%);
     box-shadow:0 12px 32px rgba(0,0,0,.16);
     transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease;
-    content-visibility:auto;
-    contain-intrinsic-size:320px 420px;
 }
 .product-card:hover{
     transform:translateY(-5px);
@@ -655,6 +653,8 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
     border:1px solid rgba(148,169,196,.1);
     border-radius:var(--view-img-radius);
     overflow:hidden;
+    contain:paint;
+    isolation:isolate;
     background:radial-gradient(circle at 50% 48%,rgba(56,189,248,.12),transparent 58%),linear-gradient(160deg,#0a111b,#070c13);
 }
 .card-img-wrap::after{
@@ -666,15 +666,18 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
     pointer-events:none;
 }
 .card-img-wrap img{
-    position:relative;
+    position:absolute;
+    inset:0;
     z-index:1;
+    display:block;
     width:100%;
     height:100%;
     padding:var(--view-img-pad);
     object-fit:contain;
-    transition:transform .32s ease;
-    backface-visibility:hidden;
+    transition:opacity .18s ease,transform .32s ease;
 }
+.card-img-wrap img.img-pending{opacity:0}
+.card-img-wrap img.is-loaded{opacity:1}
 .product-card:hover .card-img-wrap img{transform:scale(1.055)}
 .badge{
     position:absolute;
@@ -1570,7 +1573,7 @@ body:has(.cart-drawer.open){overflow:hidden}
     }
     .card-img-wrap{height:36mm;margin-bottom:2mm;border:0;border-radius:2mm;background:#fff!important}
     .card-img-wrap::after{display:none}
-    .card-img-wrap img{padding:2mm;object-fit:contain;filter:none}
+    .card-img-wrap img{padding:2mm;object-fit:contain;filter:none;opacity:1!important}
     .badge{
         top:1.5mm;
         left:1.5mm;
@@ -1985,6 +1988,21 @@ body:has(.cart-drawer.open){overflow:hidden}
         });
     }
 
+    function initCardImages(root) {
+        root.querySelectorAll('.card-img-wrap img.img-pending').forEach(img => {
+            const reveal = () => {
+                img.classList.remove('img-pending');
+                img.classList.add('is-loaded');
+            };
+            if (img.complete && img.naturalWidth > 0) {
+                reveal();
+            } else {
+                img.addEventListener('load', reveal, { once: true });
+                img.addEventListener('error', reveal, { once: true });
+            }
+        });
+    }
+
     function syncViewColsLabel() {
         const label = document.getElementById('view-cols-label');
         if (!label) return;
@@ -2378,7 +2396,7 @@ body:has(.cart-drawer.open){overflow:hidden}
                     <div>
                         <div class="card-img-wrap">
                             ${badgeHtml}
-                            <img src="${p.img}" alt="${p.name}" loading="lazy" decoding="async">
+                            <img class="img-pending" src="${p.img}" alt="${p.name}" loading="lazy" decoding="async">
                         </div>
                         <h3 class="product-title">${p.name}</h3>
                     </div>
@@ -2402,6 +2420,7 @@ body:has(.cart-drawer.open){overflow:hidden}
         }).join('');
 
         container.innerHTML = sectionsHtml;
+        initCardImages(container);
 
         const activeSet = new Set(allProductsCache.map(p => p.cat));
         const activeCats = categoryOrder.filter(c => activeSet.has(c));
@@ -2557,10 +2576,10 @@ body:has(.cart-drawer.open){overflow:hidden}
             io.unobserve(el);
             seen.add(key(el));
             el.classList.remove('pre');
-            el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
-                { duration: 420, delay: Math.min(i, 8) * 55, easing: 'ease-out', fill: 'backwards' });
+            el.animate([{ opacity: 0 }, { opacity: 1 }],
+                { duration: 300, delay: Math.min(i, 8) * 40, easing: 'ease-out', fill: 'backwards' });
         }), { rootMargin: '0px 0px -20px' });
-        const watch = root => root.querySelectorAll('.product-card,.featured-cat-card,.info-card').forEach(el => {
+        const watch = root => root.querySelectorAll('.featured-cat-card,.info-card').forEach(el => {
             if (seen.has(key(el))) return;
             el.classList.add('pre');
             io.observe(el);
