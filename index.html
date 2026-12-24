@@ -1365,6 +1365,7 @@ body:has(.cart-drawer.open){overflow:hidden}
     .featured-cat-card strong{font-size:.78rem}
     .featured-cat-copy span,.featured-cat-arrow{display:none}
     .catalog-meta{flex-wrap:wrap;gap:6px 10px}
+    .catalog-toolbar{scroll-margin-top:108px}
     .view-control select{font-size:14px;min-height:34px}
     .filter-bar{grid-template-columns:1fr;gap:8px}
     .search-field input,.select-field select{min-height:48px;font-size:16px}
@@ -1434,6 +1435,66 @@ body:has(.cart-drawer.open){overflow:hidden}
         transition-duration:.01ms!important;
     }
     .status-dot::after{display:none}
+}
+
+/* Barra compacta móvil (búsqueda + vista), se oculta al bajar */
+.mobile-tools{display:none}
+@media screen and (max-width:700px){
+    .mobile-tools{
+        position:fixed;
+        left:12px;
+        bottom:calc(72px + env(safe-area-inset-bottom));
+        z-index:45;
+        display:flex;
+        align-items:center;
+        gap:6px;
+        padding:5px;
+        border:1px solid rgba(148,169,196,.22);
+        border-radius:999px;
+        background:rgba(10,16,25,.92);
+        backdrop-filter:blur(14px) saturate(140%);
+        -webkit-backdrop-filter:blur(14px) saturate(140%);
+        box-shadow:0 12px 32px rgba(0,0,0,.4);
+        transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease;
+    }
+    body.chrome-hidden .mobile-tools{transform:translateY(150%);opacity:0;pointer-events:none}
+    .mobile-tool-btn{
+        display:grid;
+        place-items:center;
+        width:36px;
+        height:36px;
+        min-height:36px;
+        padding:0;
+        border:1px solid rgba(103,232,249,.25);
+        border-radius:999px;
+        background:rgba(103,232,249,.1);
+        color:var(--primary);
+        box-shadow:none;
+    }
+    .mobile-tool-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .mobile-view-picker{display:inline-flex;align-items:center;gap:5px;color:var(--muted);padding-left:3px}
+    .mobile-view-picker svg{width:15px;height:15px;flex-shrink:0;fill:none;stroke:var(--primary);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .mobile-view-picker select{
+        width:auto;
+        max-width:132px;
+        min-height:34px;
+        padding:5px 24px 5px 8px;
+        border-radius:999px;
+        background-color:rgba(255,255,255,.05);
+        background-position:right 7px center;
+        background-size:11px;
+        font-size:13px;
+        font-weight:700;
+        color:var(--text);
+        box-shadow:none;
+    }
+    .cart-fab{
+        right:12px;
+        bottom:calc(18px + env(safe-area-inset-bottom));
+        min-height:44px;
+        padding:9px 13px;
+        font-size:.74rem;
+    }
 }
 
 /* Sticky catalog toolbar */
@@ -1829,6 +1890,20 @@ body:has(.cart-drawer.open){overflow:hidden}
 </div>
 
 <!-- BOTÓN FLOTANTE DE CARRITO -->
+    <div class="mobile-tools no-print" id="mobile-tools" role="group" aria-label="Herramientas del catálogo">
+        <button type="button" class="mobile-tool-btn" id="mobile-search-btn" aria-label="Buscar productos" onclick="openMobileSearch()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <label class="mobile-view-picker" for="mobile-view-density">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <select id="mobile-view-density" aria-label="Formato de vista en celular" onchange="setCatalogView(this.value)">
+                <option value="compact">4 por fila</option>
+                <option value="balanced">3 por fila</option>
+                <option value="comfortable">2 por fila · amplia</option>
+            </select>
+        </label>
+    </div>
+
 <button id="cart-fab" class="cart-fab no-print empty-cart" data-cart-toggle aria-controls="cart-drawer" aria-expanded="false" aria-label="Abrir carrito" onclick="toggleCart(true)">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L20.5 7H5.2"/></svg>
     <span>Ver Pedido</span>
@@ -2015,9 +2090,22 @@ body:has(.cart-drawer.open){overflow:hidden}
         document.documentElement.classList.remove(...VIEW_CLASSES);
         document.documentElement.classList.add('view-' + valid);
         try { localStorage.setItem(VIEW_STORAGE_KEY, valid); } catch (e) {}
-        const sel = document.getElementById('view-density');
-        if (sel) sel.value = valid;
+        ['view-density', 'mobile-view-density'].forEach(id => {
+            const sel = document.getElementById(id);
+            if (sel) sel.value = valid;
+        });
         syncViewColsLabel();
+    }
+
+    function openMobileSearch() {
+        if (typeof showScrollChrome === 'function') showScrollChrome();
+        if (typeof holdScrollChrome === 'function') holdScrollChrome(1400);
+        const toolbar = document.querySelector('.catalog-toolbar');
+        if (toolbar) toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+            const searchEl = document.getElementById('search');
+            if (searchEl) searchEl.focus({ preventScroll: true });
+        }, 350);
     }
 
     function clearSearch() {
@@ -2465,8 +2553,11 @@ body:has(.cart-drawer.open){overflow:hidden}
         }
     }
 
-    let savedView = 'comfortable';
-    try { savedView = localStorage.getItem(VIEW_STORAGE_KEY) || 'comfortable'; } catch (e) {}
+    let savedView = null;
+    try { savedView = localStorage.getItem(VIEW_STORAGE_KEY); } catch (e) {}
+    if (!['comfortable', 'balanced', 'compact'].includes(savedView)) {
+        savedView = matchMedia('(max-width:700px)').matches ? 'compact' : 'comfortable';
+    }
     setCatalogView(savedView);
     addEventListener('resize', syncViewColsLabel, { passive: true });
 
@@ -2497,6 +2588,7 @@ body:has(.cart-drawer.open){overflow:hidden}
             transitionUntil = performance.now() + (ms || 1100);
         }
         window.holdScrollChrome = holdScrollChrome;
+        window.showScrollChrome = () => { setHidden(false); transitionUntil = performance.now() + 600; };
         document.addEventListener('click', e => {
             if (e.target && e.target.closest && e.target.closest('a[href^="#"]')) holdScrollChrome(1100);
         });
