@@ -463,7 +463,7 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
     box-shadow:0 10px 30px rgba(0,0,0,.10);
 
 
-    transition:max-height .32s cubic-bezier(.22,1,.36,1),margin .32s ease,padding .32s ease,opacity .22s ease,transform .32s cubic-bezier(.22,1,.36,1),border-color .22s ease;
+    transition:none;
 }
 .hero-box::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 82% 10%,rgba(103,232,249,.08),transparent 38%)}
 .hero-box::after{display:none}
@@ -475,7 +475,7 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
     padding-bottom:0;
     border-width:0;
     opacity:0;
-    transform:translateY(-10px);
+    transform:none;
     pointer-events:none;
 }
 .hero-copy{position:relative;z-index:1;min-width:0}
@@ -592,7 +592,7 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
 }
 
 /* Banners completos visibles al inicio */
-.featured-cats.featured-hidden{display:none}
+.featured-cats.featured-hidden{display:none;content-visibility:hidden}
 /* Quick category cards */
 .featured-cats{margin:0 0 10px}
 .featured-cats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -1793,6 +1793,8 @@ body.exploring .catalog-toolbar{overflow:visible}
 /* Estados explícitos: inicio completo vs. exploración compacta */
 body:not(.exploring) .catalog-toolbar{
     position:static!important;
+    top:auto!important;
+    bottom:auto!important;
     width:100%;
     max-width:none;
     margin:10px 0 16px;
@@ -2235,6 +2237,28 @@ body:not(.exploring) .catalog-toolbar .cat-pills{
     }
 }
 
+/* Barra de exploración en escritorio (sin estilos inline) */
+@media screen and (min-width:1021px){
+    body.exploring .catalog-toolbar{
+        position:fixed!important;
+        top:14px!important;
+        left:50%!important;
+        right:auto!important;
+        bottom:auto!important;
+        transform:translateX(-50%)!important;
+        margin:0!important;
+        width:auto!important;
+        max-width:calc(100% - 24px)!important;
+        z-index:60;
+    }
+}
+
+/* Reserva el espacio de la barra al explorar: el catálogo no salta */
+.catalog-toolbar-slot{display:none;width:100%;pointer-events:none}
+body.exploring .catalog-toolbar-slot{display:block}
+@keyframes explorerBarIn{from{opacity:0}to{opacity:1}}
+body.exploring .catalog-toolbar{animation:explorerBarIn .16s ease-out}
+
 /* Categorías ultra rápidas */
 .cat-pills{scroll-behavior:auto!important;will-change:auto!important;contain:layout paint}
 .cat-pills-wrap{contain:layout paint}
@@ -2499,6 +2523,7 @@ body:not(.exploring) .catalog-toolbar .cat-pills{
         <!-- PÍLDORAS RÁPIDAS DE CATEGORÍAS -->
         <div class="cat-pills-wrap no-print"><nav class="cat-pills" id="cat-pills" aria-label="Acceso rápido por categoría"></nav></div>
     </div>
+    <div class="catalog-toolbar-slot no-print" id="catalog-toolbar-slot" aria-hidden="true"></div>
 
     <!-- CONTENEDOR DE CATÁLOGO POR CATEGORÍAS -->
     <main id="catalog-container"></main>
@@ -3309,6 +3334,7 @@ body:not(.exploring) .catalog-toolbar .cat-pills{
                     catalogError = '';
                     initCategoryFilter();
                     renderCatalog();
+                    if (window.refreshScrollChromeLayout) window.refreshScrollChromeLayout();
                 }
             }
         } catch (e) {}
@@ -3342,6 +3368,7 @@ body:not(.exploring) .catalog-toolbar .cat-pills{
             catalogError = "";
             initCategoryFilter();
             renderCatalog();
+            if (window.refreshScrollChromeLayout) window.refreshScrollChromeLayout();
         } catch (err) {
             catalogLoaded = true;
             catalogError = "Asegúrate de tener un archivo <strong>catalogo.json</strong> junto a este <code>index.html</code> (en GitHub/Cloudflare Pages o servidor local).";
@@ -3379,58 +3406,92 @@ body:not(.exploring) .catalog-toolbar .cat-pills{
     window.toggleTheme = toggleTheme;
     addEventListener('resize', syncViewColsLabel, { passive: true });
 
-    // Los banners completos existen al inicio. Los iconos aparecen al explorar y desaparecen al volver arriba.
+    // Exploración sin saltos: los banners permanecen en el flujo natural
+    // y la barra compacta aparece cuando la barra completa ya salió de vista.
     (function initScrollChrome(){
         const header=document.querySelector('header');
         const hero=document.getElementById('catalogo');
-        const featured=document.querySelector('.featured-cats');
         const toolbar=document.querySelector('.catalog-toolbar');
-        if(!header||!hero)return;
-        let lastY=scrollY;
-        let intent='';
-        let intentUntil=0;
+        const slot=document.getElementById('catalog-toolbar-slot');
+        const catalog=document.getElementById('catalog-container');
+        if(!header||!hero||!toolbar)return;
+
+        let exploring=false;
+        let headerHidden=false;
         let queued=false;
+        let threshold=420;
+        let resizeTimer=0;
+
+        function measureLayout(){
+            const wasExploring=document.body.classList.contains('exploring');
+            if(wasExploring)document.body.classList.remove('exploring');
+            const y=scrollY;
+            const toolbarRect=toolbar.getBoundingClientRect();
+            threshold=Math.max(180,toolbarRect.bottom+y);
+            if(catalog&&slot){
+                const before=catalog.getBoundingClientRect().top+y;
+                document.body.classList.add('exploring');
+                slot.style.height='0px';
+                const after=catalog.getBoundingClientRect().top+y;
+                let need=Math.max(0,before-after);
+                slot.style.height=need+'px';
+                const final=catalog.getBoundingClientRect().top+y;
+                if(Math.abs(final-before)>0.5){
+                    need=Math.max(0,need+(before-final));
+                    slot.style.height=need+'px';
+                }
+                document.body.classList.remove('exploring');
+            }
+            if(wasExploring)document.body.classList.add('exploring');
+        }
 
         function setExploring(on){
+            if(exploring===on)return;
+            exploring=on;
             document.body.classList.toggle('exploring',on);
-            header.classList.toggle('header-hidden',on);
-            hero.classList.toggle('hero-hidden',on);
-            if(featured)featured.classList.toggle('featured-hidden',on);
+        }
+
+        function setHeaderHidden(hide){
+            if(headerHidden===hide)return;
+            headerHidden=hide;
+            header.classList.toggle('header-hidden',hide);
         }
 
         function apply(){
             queued=false;
             const y=scrollY;
-            const dy=y-lastY;
-            lastY=y;
-            if(y<120){setExploring(false);return}
-            const now=performance.now();
-            if(now<intentUntil){
-                if(intent==='down')setExploring(true);
-                else if(intent==='up'&&y<120)setExploring(false);
-                return;
+            if(exploring){
+                if(y<threshold)setExploring(false);
+            }else if(y>threshold+14){
+                setExploring(true);
             }
-            if(dy>12)setExploring(true);
-            else if(dy<-12&&y<120)setExploring(false);
+            if(headerHidden){
+                if(y<50)setHeaderHidden(false);
+            }else if(y>=90){
+                setHeaderHidden(true);
+            }
         }
 
-        addEventListener('wheel',e=>{
-            if(Math.abs(e.deltaY)>2){intent=e.deltaY>0?'down':'up';intentUntil=performance.now()+420}
-        },{passive:true});
-        let touchY=0;
-        addEventListener('touchstart',e=>{touchY=e.touches[0].clientY},{passive:true});
-        addEventListener('touchmove',e=>{
-            const dy=touchY-e.touches[0].clientY;
-            if(Math.abs(dy)>5){intent=dy>0?'down':'up';intentUntil=performance.now()+420}
-        },{passive:true});
-        addEventListener('scroll',()=>{
+        function queueApply(){
             if(queued)return;
             queued=true;
             requestAnimationFrame(apply);
+        }
+
+        window.refreshScrollChromeLayout=()=>{measureLayout();queueApply();};
+
+        addEventListener('scroll',queueApply,{passive:true});
+        addEventListener('resize',()=>{
+            clearTimeout(resizeTimer);
+            resizeTimer=setTimeout(()=>{measureLayout();queueApply();},120);
         },{passive:true});
 
-        if(toolbar&&matchMedia('(min-width:1021px)').matches){toolbar.style.position='fixed';toolbar.style.top='14px';toolbar.style.left='50%';toolbar.style.transform='translateX(-50%)'}
-        setExploring(scrollY>=120);
+        if(document.fonts&&document.fonts.ready){
+            document.fonts.ready.then(()=>{measureLayout();queueApply();});
+        }
+
+        measureLayout();
+        apply();
     })();
 
     loadCatalogJson();
