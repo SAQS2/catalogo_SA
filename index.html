@@ -212,6 +212,69 @@ input:focus,select:focus{
 }
 input::placeholder{color:var(--muted-2)}
 
+/* Temas claro y oscuro */
+html.theme-light{
+    --bg:#eef4f8;
+    --surface:#f8fafc;
+    --surface-2:#edf3f7;
+    --surface-3:#dfe9f1;
+    --text:#101826;
+    --muted:#526176;
+    --muted-2:#718096;
+    --border:rgba(71,85,105,.18);
+    --border-strong:rgba(71,85,105,.32);
+}
+html.theme-light body{
+    background:linear-gradient(180deg,#f7fafc 0%,#edf3f7 55%,#e8eff5 100%);
+    color:var(--text);
+}
+html.theme-light body::before{opacity:.18}
+html.theme-light header{
+    background:rgba(248,250,252,.94);
+    border-bottom-color:rgba(71,85,105,.14);
+}
+html.theme-light .catalog-toolbar{
+    background:rgba(248,250,252,.96);
+    border-bottom-color:rgba(71,85,105,.14);
+}
+.theme-toggle{
+    position:relative;
+    width:52px;
+    min-height:34px!important;
+    padding:4px!important;
+    border-radius:999px!important;
+    border:1px solid var(--border-strong)!important;
+    background:rgba(148,169,196,.12)!important;
+    box-shadow:none!important;
+}
+.theme-toggle .theme-track{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    height:24px;
+    padding:0 4px;
+}
+.theme-toggle svg{
+    width:12px!important;
+    height:12px!important;
+    position:relative;
+    z-index:2;
+}
+.theme-toggle .theme-thumb{
+    position:absolute;
+    left:4px;
+    top:4px;
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    background:var(--primary);
+    box-shadow:0 2px 8px rgba(56,189,248,.28);
+    transition:transform .22s ease;
+}
+html.theme-light .theme-toggle .theme-thumb{transform:translateX(18px);background:#f59e0b}
+.theme-toggle:hover{transform:none!important;border-color:rgba(103,232,249,.5)!important}
+
 /* Header (minimalista, se oculta al bajar) */
 header{
     position:sticky;
@@ -222,15 +285,14 @@ header{
     justify-content:space-between;
     gap:16px;
     min-height:62px;
-    margin:0 -14px 16px;
+    margin:0 -14px 8px;
     padding:8px 14px;
     border-bottom:1px solid rgba(148,169,196,.1);
     background:rgba(6,9,15,.8);
-    backdrop-filter:blur(14px) saturate(130%);
-    -webkit-backdrop-filter:blur(14px) saturate(130%);
+
     transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease;
 }
-header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
+header.header-hidden{transform:none;opacity:1;pointer-events:auto}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .logo-svg{width:32px;height:32px;flex-shrink:0;filter:none}
 .logo-svg polygon{fill:#0b121c!important;stroke:var(--primary)!important;stroke-width:3}
@@ -299,7 +361,7 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
     align-items:center;
     gap:24px;
     max-height:360px;
-    margin:0 0 12px;
+    margin:0 0 4px;
     padding:22px 26px;
     border:1px solid rgba(148,169,196,.12);
     border-radius:20px;
@@ -308,15 +370,14 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
 }
 .hero-box::before,.hero-box::after{display:none}
 .hero-box.hero-hidden{
-    max-height:0;
+    max-height:360px;
     margin-top:0;
-    margin-bottom:0;
-    padding-top:0;
-    padding-bottom:0;
-    border-width:0;
-    opacity:0;
-    transform:translateY(-10px);
-    pointer-events:none;
+    margin-bottom:4px;
+    padding:22px 26px;
+    border-width:1px;
+    opacity:1;
+    transform:none;
+    pointer-events:auto;
 }
 .hero-copy{position:relative;z-index:1;min-width:0}
 .hero-eyebrow{
@@ -432,8 +493,8 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
 }
 
 /* Quick category cards */
-.featured-cats{margin:0 0 10px}
-.featured-cats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.featured-cats{margin:0 0 6px}
+.featured-cats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .featured-cat-card{
     --cat-accent:var(--primary);
     --cat-glow:rgba(103,232,249,.14);
@@ -443,8 +504,8 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
     grid-template-columns:auto minmax(0,1fr) auto;
     align-items:center;
     gap:12px;
-    min-height:74px;
-    padding:12px 14px;
+    min-height:68px;
+    padding:10px 12px;
     overflow:hidden;
     border:1px solid var(--border);
     border-radius:18px;
@@ -1306,8 +1367,7 @@ body:has(.cart-drawer.open){overflow:hidden}
     padding:16px 20px calc(18px + env(safe-area-inset-bottom));
     border-top:1px solid var(--border);
     background:rgba(6,10,16,.7);
-    backdrop-filter:blur(12px);
-    -webkit-backdrop-filter:blur(12px);
+
 }
 .cart-note-group label{display:block;margin-bottom:6px;color:var(--muted);font-size:.72rem;font-weight:700}
 .cart-note-group input{min-height:44px;border-radius:11px;font-size:.86rem;padding:10px 13px}
@@ -1354,8 +1414,7 @@ body:has(.cart-drawer.open){overflow:hidden}
     font-size:.82rem;
     font-weight:600;
     box-shadow:0 18px 40px rgba(0,0,0,.35);
-    backdrop-filter:blur(14px);
-    -webkit-backdrop-filter:blur(14px);
+
     opacity:0;
     transform:translateY(12px);
     pointer-events:none;
@@ -1549,7 +1608,7 @@ body:has(.cart-drawer.open){overflow:hidden}
         box-shadow:0 12px 32px rgba(0,0,0,.4);
         transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease;
     }
-    body.chrome-hidden .mobile-tools{transform:translateY(150%);opacity:0;pointer-events:none}
+    body.chrome-hidden .mobile-tools{transform:none;opacity:1;pointer-events:auto}
     .mobile-tool-btn{
         display:grid;
         place-items:center;
@@ -1595,7 +1654,7 @@ body:has(.cart-drawer.open){overflow:hidden}
     align-items:center;
     justify-content:space-between;
     gap:10px;
-    margin:0 0 8px;
+    margin:0 0 4px;
     color:var(--muted-2);
     font-size:.72rem;
     font-weight:700;
@@ -1654,14 +1713,13 @@ body:has(.cart-drawer.open){overflow:hidden}
         transition:top .3s cubic-bezier(.22,1,.36,1);
         z-index:30;
         margin:0 -12px;
-        padding:12px 12px 6px;
+        padding:8px 12px 4px;
         background:rgba(6,9,15,.88);
-        backdrop-filter:blur(16px) saturate(140%);
-        -webkit-backdrop-filter:blur(16px) saturate(140%);
+
         border-bottom:1px solid rgba(148,169,196,.1);
     }
-    .catalog-toolbar .filter-bar{margin-bottom:10px}
-    .catalog-toolbar .cat-pills-wrap{margin-bottom:12px}
+    .catalog-toolbar .filter-bar{margin-bottom:6px}
+    .catalog-toolbar .cat-pills-wrap{margin-bottom:8px}
     #catalog-container,.category-section{scroll-margin-top:270px}
     body.chrome-hidden .catalog-toolbar{top:0}
     body.chrome-hidden #catalog-container,body.chrome-hidden .category-section{scroll-margin-top:194px}
@@ -1787,6 +1845,13 @@ body:has(.cart-drawer.open){overflow:hidden}
             <a href="#contacto">Contacto</a>
         </nav>
         <div class="header-actions no-print">
+            <button type="button" class="theme-toggle no-print" id="theme-toggle" aria-label="Cambiar a modo claro" aria-pressed="false" title="Modo claro/oscuro" onclick="toggleTheme()">
+                <span class="theme-track" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+                    <svg viewBox="0 0 24 24"><path d="M20 15.3A9 9 0 1 1 8.7 4 7 7 0 0 0 20 15.3z"/></svg>
+                    <span class="theme-thumb"></span>
+                </span>
+            </button>
             <button class="btn-secondary" data-cart-toggle aria-controls="cart-drawer" aria-expanded="false" onclick="toggleCart(true)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L20.5 7H5.2"/></svg>
                 <span>Carrito (<span id="header-cart-count">0</span>)</span>
@@ -2639,8 +2704,8 @@ body:has(.cart-drawer.open){overflow:hidden}
     async function loadCatalogJson() {
         renderCatalog();
         try {
-            const url = `${CATALOG_JSON_URL}?t=${Date.now()}`;
-            const res = await fetch(url, { cache: "no-store" });
+            const url = CATALOG_JSON_URL;
+            const res = await fetch(url, { cache: "force-cache" });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
 
@@ -2676,84 +2741,43 @@ body:has(.cart-drawer.open){overflow:hidden}
 
     let savedView = null;
     try { savedView = localStorage.getItem(VIEW_STORAGE_KEY); } catch (e) {}
-    if (!['comfortable', 'balanced', 'compact'].includes(savedView)) {
+    if (!['comfortable', 'balanced', 'compact', 'list'].includes(savedView)) {
         savedView = matchMedia('(max-width:700px)').matches ? 'compact' : 'comfortable';
     }
     setCatalogView(savedView);
+
+    const THEME_STORAGE_KEY = 'SmartAssistTheme_v1';
+    function applyTheme(theme) {
+        const light = theme === 'light';
+        document.documentElement.classList.toggle('theme-light', light);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', light ? '#eef4f8' : '#06090f');
+        const toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+            toggle.setAttribute('aria-pressed', String(light));
+            toggle.setAttribute('aria-label', light ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
+        }
+    }
+    function toggleTheme() {
+        const light = !document.documentElement.classList.contains('theme-light');
+        applyTheme(light ? 'light' : 'dark');
+        try { localStorage.setItem(THEME_STORAGE_KEY, light ? 'light' : 'dark'); } catch (e) {}
+    }
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark'; } catch (e) {}
+    applyTheme(savedTheme);
+    window.toggleTheme = toggleTheme;
     addEventListener('resize', syncViewColsLabel, { passive: true });
 
-    // Oculta el encabezado y la portada al bajar; los muestra al subir.
-    (function initScrollChrome(){
-        const header = document.querySelector('header');
-        const hero = document.getElementById('catalogo');
-        if (!header || !hero) return;
-        let lastY = window.scrollY;
-        let scrollIntent = '';
-        let intentUntil = 0;
-        let transitionUntil = 0;
-        let queued = false;
-
-        function markIntent(dir) {
-            scrollIntent = dir;
-            intentUntil = performance.now() + 500;
+    // La barra de catálogo acompaña el scroll; el encabezado y el banner quedan estáticos.
+    (function initCatalogToolbar(){
+        const toolbar = document.querySelector('.catalog-toolbar');
+        if (toolbar && window.matchMedia('(min-width:1021px)').matches) {
+            toolbar.style.position = 'sticky';
+            toolbar.style.top = '62px';
         }
-        function setHidden(hidden) {
-            if (hidden === header.classList.contains('header-hidden')) return;
-            header.classList.toggle('header-hidden', hidden);
-            hero.classList.toggle('hero-hidden', hidden);
-            document.body.classList.toggle('chrome-hidden', hidden);
-            transitionUntil = performance.now() + 450;
-        }
-        function holdScrollChrome(ms) {
-            intentUntil = 0;
-            transitionUntil = performance.now() + (ms || 1100);
-        }
-        window.holdScrollChrome = holdScrollChrome;
-        window.showScrollChrome = () => { setHidden(false); transitionUntil = performance.now() + 600; };
-        document.addEventListener('click', e => {
-            if (e.target && e.target.closest && e.target.closest('a[href^="#"]')) holdScrollChrome(1100);
-        });
-
-        function apply() {
-            queued = false;
-            const now = performance.now();
-            const y = window.scrollY;
-            const dy = y - lastY;
-            lastY = y;
-            if (y < 90) {
-                setHidden(false);
-                return;
-            }
-            if (now < intentUntil) {
-                if (scrollIntent === 'down' && y > 140) setHidden(true);
-                else if (scrollIntent === 'up') setHidden(false);
-                return;
-            }
-            // Sin intención explícita, solo se actúa fuera de la animación para evitar el anclaje del scroll.
-            if (now < transitionUntil) return;
-            if (dy > 14 && y > 160) setHidden(true);
-            else if (dy < -14 && y > 90) setHidden(false);
-        }
-
-        addEventListener('wheel', e => {
-            if (Math.abs(e.deltaY) > 2) markIntent(e.deltaY > 0 ? 'down' : 'up');
-        }, { passive: true });
-        let touchStartY = 0;
-        addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
-        addEventListener('touchmove', e => {
-            const dy = e.touches[0].clientY - touchStartY;
-            if (Math.abs(dy) > 5) markIntent(dy < 0 ? 'down' : 'up');
-        }, { passive: true });
-        addEventListener('keydown', e => {
-            if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') markIntent('down');
-            else if (e.key === 'ArrowUp' || e.key === 'PageUp') markIntent('up');
-        });
-        addEventListener('scroll', () => {
-            if (queued) return;
-            queued = true;
-            requestAnimationFrame(apply);
-        }, { passive: true });
-        if (window.scrollY > 160) setHidden(true);
+        window.holdScrollChrome = function(ms) {};
+        window.showScrollChrome = function() {};
     })();
 
     loadCatalogJson();
@@ -2780,43 +2804,16 @@ body:has(.cart-drawer.open){overflow:hidden}
 <script>
 (() => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const $ = id => document.getElementById(id);
-    const seen = new Set();
-    const key = el => el.querySelector('h3,strong')?.textContent || el.textContent;
-    if (!calm && 'IntersectionObserver' in window) {
-        const io = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach((e, i) => {
-            const el = e.target;
-            io.unobserve(el);
-            seen.add(key(el));
-            el.classList.remove('pre');
-            el.animate([{ opacity: 0 }, { opacity: 1 }],
-                { duration: 300, delay: Math.min(i, 8) * 40, easing: 'ease-out', fill: 'backwards' });
-        }), { rootMargin: '0px 0px -20px' });
-        const watch = root => root.querySelectorAll('.featured-cat-card,.info-card').forEach(el => {
-            if (seen.has(key(el))) return;
-            el.classList.add('pre');
-            io.observe(el);
-        });
-        watch(document);
-        let watchQueued = false;
-        new MutationObserver(() => {
-            if (watchQueued) return;
-            watchQueued = true;
-            requestAnimationFrame(() => {
-                watchQueued = false;
-                watch($('catalog-container'));
-            });
-        }).observe($('catalog-container'), { childList: true });
-    }
+    if (calm) return;
     let count = null;
     new MutationObserver(() => {
-        const n = Number($('header-cart-count').textContent);
-        if (!calm && count !== null && n > count) {
-            [$('cart-fab'), $('header-cart-count').closest('button')].forEach(el =>
-                el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], 350));
+        const n = Number(document.getElementById('header-cart-count').textContent);
+        if (count !== null && n > count) {
+            const el = document.getElementById('cart-fab');
+            if (el && !el.matches(':hover')) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], 240);
         }
         count = n;
-    }).observe($('header-cart-count'), { childList: true });
+    }).observe(document.getElementById('header-cart-count'), { childList: true, subtree: true, characterData: true });
 })();
 </script>
 </body>
