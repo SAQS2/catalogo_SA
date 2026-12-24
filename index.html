@@ -299,7 +299,7 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
     align-items:center;
     gap:24px;
     max-height:360px;
-    margin:0 0 22px;
+    margin:0 0 12px;
     padding:22px 26px;
     border:1px solid rgba(148,169,196,.12);
     border-radius:20px;
@@ -432,8 +432,8 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
 }
 
 /* Quick category cards */
-.featured-cats{margin:0 0 30px}
-.featured-cats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.featured-cats{margin:0 0 10px}
+.featured-cats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .featured-cat-card{
     --cat-accent:var(--primary);
     --cat-glow:rgba(103,232,249,.14);
@@ -443,8 +443,8 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
     grid-template-columns:auto minmax(0,1fr) auto;
     align-items:center;
     gap:12px;
-    min-height:92px;
-    padding:16px;
+    min-height:74px;
+    padding:12px 14px;
     overflow:hidden;
     border:1px solid var(--border);
     border-radius:18px;
@@ -787,6 +787,98 @@ header.header-hidden{transform:translateY(-105%);opacity:0;pointer-events:none}
 .btn-short,.qty-short{display:none}
 html.view-compact .btn-full,html.view-compact .qty-full{display:none}
 html.view-compact .btn-short,html.view-compact .qty-short{display:inline}
+
+/* Modo lista y botón de alternancia */
+.list-toggle{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    min-height:32px;
+    padding:5px 10px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:rgba(15,23,35,.92);
+    color:var(--muted);
+    box-shadow:none;
+    font-size:.72rem;
+    font-weight:700;
+    white-space:nowrap;
+}
+.list-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.list-toggle:hover{border-color:rgba(103,232,249,.4);color:var(--text)}
+.list-toggle[aria-pressed="true"]{
+    border-color:rgba(103,232,249,.45);
+    background:rgba(103,232,249,.12);
+    color:var(--primary);
+}
+html.view-list{
+    --view-cols:1;
+    --view-gap:10px;
+}
+html.view-list .category-grid{grid-template-columns:1fr}
+html.view-list .product-card{
+    display:grid;
+    grid-template-columns:96px minmax(0,1fr) minmax(130px,auto);
+    grid-template-rows:auto auto;
+    align-items:center;
+    column-gap:14px;
+    row-gap:2px;
+    padding:10px 14px;
+    border-radius:14px;
+}
+html.view-list .product-card>div{display:contents}
+html.view-list .card-img-wrap{
+    grid-column:1;
+    grid-row:1/3;
+    height:84px;
+    margin-bottom:0;
+    border-radius:10px;
+}
+html.view-list .badge{top:4px;left:4px;padding:2px 5px;font-size:.5rem}
+html.view-list .product-title{
+    grid-column:2;
+    grid-row:1;
+    margin-bottom:0;
+    font-size:.92rem;
+    line-height:1.3;
+}
+html.view-list .product-price{
+    grid-column:2;
+    grid-row:2;
+    margin-bottom:0;
+    font-size:1.06rem;
+}
+html.view-list .card-actions{
+    grid-column:3;
+    grid-row:1/3;
+    justify-self:end;
+    min-width:140px;
+}
+html.view-list .card-actions .btn-add-cart{min-height:40px}
+html.view-list .card-actions .card-qty-control{
+    min-height:40px;
+    grid-template-columns:40px minmax(0,1fr) 40px;
+}
+@media screen and (max-width:700px){
+    html.view-list .product-card{
+        grid-template-columns:72px minmax(0,1fr);
+        grid-template-rows:auto auto auto;
+        column-gap:10px;
+        row-gap:6px;
+        padding:9px 10px;
+    }
+    html.view-list .card-img-wrap{grid-column:1;grid-row:1/3;height:66px}
+    html.view-list .product-title{grid-column:2;grid-row:1;font-size:.8rem}
+    html.view-list .product-price{grid-column:2;grid-row:2;font-size:.94rem}
+    html.view-list .card-actions{grid-column:1/3;grid-row:3;min-width:0;width:100%;overflow:hidden}
+    html.view-list .card-actions .btn-add-cart,
+    html.view-list .card-actions .card-qty-control{min-height:38px;width:100%;max-width:100%;box-sizing:border-box}
+    html.view-list .product-card{width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
+    html,body{max-width:100%;overflow-x:hidden}
+    .cat-pills-wrap{max-width:100%;overflow-x:auto}
+    .mobile-tools .list-toggle{width:36px;height:36px;min-height:36px;padding:0;border-radius:999px}
+}
 
 /* Empty, loading and error states */
 .empty-state{
@@ -1343,7 +1435,7 @@ body:has(.cart-drawer.open){overflow:hidden}
     .header-actions button{min-height:32px;padding:6px 9px;font-size:.7rem}
     .header-actions button:last-child{display:none}
     .main-nav a{padding:6px 9px;font-size:.72rem}
-    .hero-box{max-height:420px;padding:16px 14px;border-radius:16px;margin-bottom:18px;gap:12px}
+    .hero-box{max-height:420px;padding:16px 14px;border-radius:16px;margin-bottom:10px;gap:12px}
     .hero-copy h2{font-size:1.25rem}
     .hero-description{margin-bottom:9px;font-size:.78rem;line-height:1.45}
     .trust{gap:5px}
@@ -1351,7 +1443,7 @@ body:has(.cart-drawer.open){overflow:hidden}
     .hero-cta-group{gap:6px}
     .hero-cta-group .hero-btn{min-height:36px;padding:7px 10px;font-size:.74rem}
     .hero-status strong{font-size:.68rem}
-    .featured-cats{margin-bottom:24px}
+    .featured-cats{margin-bottom:8px}
     .featured-cats-grid{gap:8px}
     .featured-cat-card{
         grid-template-columns:auto minmax(0,1fr);
@@ -1622,6 +1714,12 @@ body:has(.cart-drawer.open){overflow:hidden}
     .category-count{padding:0;border:0;background:transparent;color:#526171}
     .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3mm!important}
     .view-cols-badge,.view-tools{display:none!important}
+    html.view-list .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+    html.view-list .product-card{display:flex!important;flex-direction:column!important}
+    html.view-list .product-card>div{display:block!important}
+    html.view-list .card-img-wrap{height:36mm!important;margin-bottom:2mm!important}
+    html.view-list .product-title{margin:0 0 1.5mm!important;font-size:8.5pt!important}
+    html.view-list .product-price{margin:0!important;font-size:11pt!important}
     .product-card{
         display:flex;
         break-inside:avoid;
@@ -1759,8 +1857,13 @@ body:has(.cart-drawer.open){overflow:hidden}
                         <option value="compact">Compacta · más productos</option>
                         <option value="balanced">Equilibrada</option>
                         <option value="comfortable" selected>Amplia · más detalle</option>
+                        <option value="list">Modo lista</option>
                     </select>
                 </label>
+                <button type="button" class="list-toggle no-print" aria-pressed="false" aria-label="Activar modo lista" title="Modo lista" onclick="toggleListView()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+                    <span>Lista</span>
+                </button>
             </div>
         </div>
         <div class="filter-bar no-print">
@@ -1900,8 +2003,12 @@ body:has(.cart-drawer.open){overflow:hidden}
                 <option value="compact">4 por fila</option>
                 <option value="balanced">3 por fila</option>
                 <option value="comfortable">2 por fila · amplia</option>
+                <option value="list">Modo lista</option>
             </select>
         </label>
+        <button type="button" class="list-toggle no-print" aria-pressed="false" aria-label="Activar modo lista" title="Modo lista" onclick="toggleListView()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+        </button>
     </div>
 
 <button id="cart-fab" class="cart-fab no-print empty-cart" data-cart-toggle aria-controls="cart-drawer" aria-expanded="false" aria-label="Abrir carrito" onclick="toggleCart(true)">
@@ -1953,7 +2060,8 @@ body:has(.cart-drawer.open){overflow:hidden}
     const WHATSAPP_NUMBER = "593992402873";
     const CATALOG_JSON_URL = "./catalogo.json";
     const VIEW_STORAGE_KEY = "SmartAssistView_v1";
-    const VIEW_CLASSES = ['view-comfortable', 'view-balanced', 'view-compact'];
+    const VIEW_CLASSES = ['view-comfortable', 'view-balanced', 'view-compact', 'view-list'];
+    let lastGridView = null;
 
     const DEFAULT_CATEGORIES = [
         "Cargadores de pared",
@@ -2081,20 +2189,33 @@ body:has(.cart-drawer.open){overflow:hidden}
     function syncViewColsLabel() {
         const label = document.getElementById('view-cols-label');
         if (!label) return;
-        const cols = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--view-cols'), 10) || 4;
-        label.textContent = `${cols} por fila`;
+        const labelText = document.documentElement.classList.contains('view-list')
+            ? 'Modo lista'
+            : `${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--view-cols'), 10) || 4} por fila`;
+        label.textContent = labelText;
     }
 
     function setCatalogView(view) {
-        const valid = ['comfortable', 'balanced', 'compact'].includes(view) ? view : 'comfortable';
+        const valid = ['comfortable', 'balanced', 'compact', 'list'].includes(view) ? view : 'comfortable';
         document.documentElement.classList.remove(...VIEW_CLASSES);
         document.documentElement.classList.add('view-' + valid);
+        if (valid !== 'list') lastGridView = valid;
         try { localStorage.setItem(VIEW_STORAGE_KEY, valid); } catch (e) {}
         ['view-density', 'mobile-view-density'].forEach(id => {
             const sel = document.getElementById(id);
             if (sel) sel.value = valid;
         });
+        document.querySelectorAll('.list-toggle').forEach(btn => {
+            const active = valid === 'list';
+            btn.setAttribute('aria-pressed', String(active));
+            btn.setAttribute('aria-label', active ? 'Volver a la vista de cuadrícula' : 'Activar modo lista');
+        });
         syncViewColsLabel();
+    }
+
+    function toggleListView() {
+        const isList = document.documentElement.classList.contains('view-list');
+        setCatalogView(isList ? (lastGridView || (matchMedia('(max-width:700px)').matches ? 'compact' : 'comfortable')) : 'list');
     }
 
     function openMobileSearch() {
